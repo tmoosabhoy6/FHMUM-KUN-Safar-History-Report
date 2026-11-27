@@ -22,17 +22,20 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-function star(extra = "") {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  if (extra) svg.setAttribute("class", extra);
-  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  use.setAttribute("href", "#khatam");
-  svg.append(use);
-  return svg;
+// Icons are authored SVG paths, one stroke weight. The markup is fixed text, never data.
+const ICONS = {
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  missing: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.8 8.8l4.4 4.4M13.2 8.8l-4.4 4.4"/>',
+};
+function icon(name) {
+  const t = document.createElement("template");
+  t.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  return t.content.firstChild;
 }
 
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 const weekday = (d) => d.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+const longDay = (d) => `${weekday(d)} ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`;
 
 class ApiError extends Error {}
 
@@ -147,11 +150,6 @@ fetch("/api/session").then((r) => r.json()).then((s) => { if (s.locked) showLock
 
 // ------------------------------------------------------------------ tabs
 const tabs = [...document.querySelectorAll('[role="tab"]')];
-const ink = $(".modes__ink");
-function moveInk(tab) {
-  ink.style.width = `${tab.offsetWidth - 24}px`;
-  ink.style.transform = `translateX(${tab.offsetLeft + 12}px)`;
-}
 function select(tab, focus = false) {
   for (const t of tabs) {
     const on = t === tab;
@@ -159,7 +157,6 @@ function select(tab, focus = false) {
     t.tabIndex = on ? 0 : -1;
     document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
   }
-  moveInk(tab);
   if (focus) tab.focus();
   history.replaceState(null, "", tab.id === "tab-arrivals" ? "#arrivals" : "#its");
 }
@@ -171,8 +168,6 @@ tabs.forEach((tab, i) => {
     }
   });
 });
-addEventListener("resize", () => moveInk(tabs.find((t) => t.getAttribute("aria-selected") === "true")));
-document.fonts?.ready.then(() => select(location.hash === "#arrivals" ? tabs[1] : tabs[0]));
 select(location.hash === "#arrivals" ? tabs[1] : tabs[0]);
 
 // ------------------------------------------------------------------ ITS chips
@@ -184,13 +179,14 @@ const chipState = new Map(); // its -> "found" | "missing"
 function renderChips() {
   chipList.replaceChildren(...itsList.map((its) => {
     const state = chipState.get(its);
-    const remove = el("button", { type: "button", "aria-label": `Remove ${its}` }, "×");
+    const remove = el("button", { type: "button", "aria-label": `Remove ${its}` }, icon("x"));
     remove.addEventListener("click", () => {
       itsList = itsList.filter((x) => x !== its);
       renderChips();
       input.focus();
     });
-    return el("li", { class: `chip${state ? ` is-${state}` : ""}` }, its, remove);
+    const note = state === "missing" ? el("span", { class: "vh" }, " not found") : null;
+    return el("li", { class: `chip${state ? ` is-${state}` : ""}` }, its, note, remove);
   }));
   const n = itsList.length;
   const ready = $("#ready");
@@ -324,54 +320,54 @@ function renderLedger(lookup) {
     missing ? `, ${missing} not in NKERP` : "",
   );
   const range = timeline(lookup.people.filter((p) => p.found));
+  const years = [];
+  for (let y = range.first; y < range.last; y++) years.push(y);
+  const every = years.length > 14 ? 2 : 1;      // label every other year once the band gets long
   const tpl = $("#tpl-person");
   const items = lookup.people.map((p, i) => {
     const node = tpl.content.firstElementChild.cloneNode(true);
-    node.style.setProperty("--i", Math.min(i, 12));
     node.querySelector(".person__its").textContent = `ITS ${p.its}`;
     if (!p.found) {
       node.classList.add("is-missing");
+      node.querySelector(".person__count").replaceChildren(icon("missing"));
       node.querySelector(".person__name").textContent = "Not found in NKERP";
       node.querySelector(".person__recent").textContent = "Check the number. No tour in NKERP lists this ITS.";
-      node.querySelector(".person__tally").remove();
-      node.querySelector(".thread").remove();
+      node.querySelector(".person__recent").removeAttribute("data-l");
+      node.querySelector(".person__next").remove();
+      node.querySelector(".years").remove();
       node.querySelector(".person__more").remove();
       return node;
     }
     node.querySelector(".person__name").textContent = p.name;
-    const recent = node.querySelector(".person__recent");
-    if (p.mostRecent) {
-      recent.append("Most recent trip ", el("strong", {}, fmtDay(p.mostRecent.arrival)), ` with ${p.mostRecent.office}`);
-    } else {
-      recent.append("No trip completed yet");
-    }
-    if (p.next) recent.append(el("br"), "Booked next: ", el("strong", {}, fmtDay(p.next.arrival)), ` with ${p.next.office}`);
+    node.querySelector(".person__count b").textContent = p.total;
+    node.querySelector(".person__count small").textContent = p.total === 1 ? "visit" : "visits";
+    const tripCell = (sel, label, trip, none) => {
+      const cell = node.querySelector(sel);
+      cell.append(el("span", { class: "vh" }, `${label}: `));
+      if (trip) cell.append(el("strong", {}, fmtDay(trip.arrival)), el("span", {}, trip.office));
+      else cell.append(el("span", { class: "is-none" }, none));
+    };
+    tripCell(".person__recent", "Most recent trip", p.mostRecent, "None completed yet");
+    tripCell(".person__next", "Booked next", p.next, "Nothing booked");
 
-    const stars = node.querySelector(".stars");
-    const shown = Math.min(p.total, 24);
-    const ordered = [...p.trips].sort((a, b) => a.arrival - b.arrival);
-    ordered.slice(0, shown).forEach((t, s) => {
-      const svg = star(p.upcoming.includes(t) ? "is-ahead" : "");
-      svg.style.setProperty("--s", s);
-      stars.append(svg);
+    // The year band: a tile for each year, filled when they went, outlined when a trip is booked ahead.
+    const band = node.querySelector(".years");
+    band.style.setProperty("--n", years.length);
+    band.style.setProperty("--i", Math.min(i, 14));
+    const went = [], ahead = [];
+    years.forEach((y, k) => {
+      const inYear = p.trips.filter((t) => t.arrival.getUTCFullYear() === y);
+      const booked = inYear.filter((t) => p.upcoming.includes(t)).length, done = inYear.length - booked;
+      if (done) went.push(done > 1 ? `${y} (${done})` : String(y));
+      if (booked) ahead.push(String(y));
+      const cls = [done && "is-went", booked && "is-ahead"].filter(Boolean).join(" ");
+      const title = inYear.length ? `${y}: ${inYear.map((t) => `${fmtDay(t.arrival)} ${t.office}`).join(", ")}` : String(y);
+      band.append(el("span", { class: cls, style: `--y:${k}`, title, "aria-hidden": "true" },
+        el("b", {}, done + booked > 1 ? String(done + booked) : ""),
+        k % every === 0 ? `'${String(y).slice(2)}` : " "));
     });
-    if (p.total > shown) stars.append(el("span", { class: "more" }, `+${p.total - shown}`));
-    node.querySelector(".count b").textContent = p.total;
-    node.querySelector(".count small").textContent = p.total === 1 ? "visit" : "visits";
-
-    const thread = node.querySelector(".thread");
-    const span = range.end - range.start;
-    const step = range.last - range.first > 10 ? 2 : 1;
-    for (let y = range.first; y <= range.last; y += step) {
-      const x = ((Date.UTC(y, 0, 1) - range.start) / span) * 100;
-      if (x > 97) continue;
-      thread.append(el("span", { class: "thread__year", style: `left:${x}%` }, String(y)));
-    }
-    ordered.forEach((t, s) => {
-      const x = ((t.arrival.getTime() - range.start) / span) * 100;
-      const cls = ["thread__dot", t === p.mostRecent && "is-recent", p.upcoming.includes(t) && "is-ahead"].filter(Boolean).join(" ");
-      thread.append(el("span", { class: cls, style: `left:${x}%;--s:${s}`, title: `${fmtDay(t.arrival)} ${t.office}` }));
-    });
+    band.setAttribute("aria-label", [went.length ? `Visited in ${went.join(", ")}` : "No visits yet", ahead.length ? `booked for ${ahead.join(", ")}` : ""]
+      .filter(Boolean).join("; "));
 
     const more = node.querySelector(".person__more");
     const box = node.querySelector(".person__trips");
@@ -397,7 +393,7 @@ function tripsTable(p) {
       el("td", {}, fmtDay(t.arrival)), el("td", {}, t.reference), el("td", {}, t.office),
       el("td", {}, t.package || ""),
       el("td", {}, [t.flights.arrCode, t.flights.depCode].filter(Boolean).join(" / ")),
-      el("td", {}, !t.counted ? `Not counted: ${t.reason}` : ahead ? "Booked" : t.status));
+      el("td", {}, !t.counted ? el("span", { class: "tag" }, `Not counted: ${t.reason}`) : ahead ? el("span", { class: "tag tag--ahead" }, "Booked") : t.status));
   });
   return el("div", { class: "wide" }, el("table", { class: "trips" },
     el("thead", {}, el("tr", {}, ["Arrival", "Tour", "Office", "Package", "Flights", "Status"].map((h) => el("th", {}, h)))),
@@ -457,42 +453,52 @@ function renderArrivals(report) {
   results.hidden = false;
   $("#arr-summary").replaceChildren(
     el("b", {}, report.peopleCount.toLocaleString()),
-    ` adults on ${plural(report.tourCount, "tour")}, arriving ${fmtDay(new Date(report.from))} to ${fmtDay(new Date(report.to))}`,
+    ` ${report.peopleCount === 1 ? "adult" : "adults"} on ${plural(report.tourCount, "tour")}, arriving ${fmtDay(new Date(report.from))} to ${fmtDay(new Date(report.to))}`,
   );
   const days = report.days.map((day) => el("section", { class: "day" },
     el("div", { class: "day__head" },
-      el("h2", { class: "day__date" }, fmtDay(day.day).slice(0, 6)),
-      el("span", { class: "day__weekday" }, `${weekday(day.day)} ${day.day.getUTCFullYear()}`)),
+      el("h2", { class: "day__date" }, longDay(day.day)),
+      el("span", { class: "day__meta" },
+        `${plural(day.tours.length, "tour")}, ${plural(day.tours.reduce((n, t) => n + t.people.length, 0), "adult")}`)),
     day.tours.map(tourCard)));
-  if (!days.length) days.push(el("p", { class: "hint", style: "margin-top:24px" }, "No adults from this office arrive in these dates. Try a wider range."));
+  if (!days.length) days.push(el("p", { class: "sheet empty" }, "No adults from this office arrive in these dates. Try a wider range."));
   $("#arr-days").replaceChildren(...days);
   results.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
-function flightChip(label, code, time) {
-  return el("span", { class: "flight" }, el("span", {}, label), code || "No flight", time ? ` ${fmtDt(time)}` : "");
+function flightItem(label, code, time) {
+  return el("span", { class: "flight" }, el("span", {}, label), code || "No flight", time ? `, ${fmtDt(time)}` : "");
+}
+
+// "Package: X" becomes a bold label and its text, one note to a line.
+function noteItem(note) {
+  const at = note.indexOf(": ");
+  return el("li", {}, at > 0 ? [el("b", {}, note.slice(0, at)), note.slice(at)] : note);
 }
 
 function personRow(p) {
+  const notes = p.notes.filter((n) => !n.startsWith("Most recent"));
   return el("tr", {},
-    el("td", {}, p.its),
-    el("td", {}, p.name),
-    el("td", { class: `n${p.total === 1 ? " is-first" : ""}` }, String(p.total)),
-    el("td", { class: "recent" }, p.mostRecent ? fmtDay(p.mostRecent.arrival) : "First visit"),
-    el("td", { class: "earlier" }, earlierText(p.earlier)),
-    el("td", { class: "notes" }, p.notes.filter((n) => !n.startsWith("Most recent")).join(". ")));
+    el("td", { class: "its" }, p.its),
+    el("td", { class: "name" }, p.name),
+    el("td", { class: "n", "data-u": p.total === 1 ? "visit" : "visits" }, String(p.total)),
+    el("td", { class: "recent", "data-l": p.mostRecent ? "Most recent" : null },
+      p.mostRecent ? fmtDay(p.mostRecent.arrival) : el("span", { class: "tag tag--first" }, "First visit")),
+    el("td", { class: "earlier", "data-l": "Earlier" }, earlierText(p.earlier)),
+    el("td", { class: "notes" }, notes.length ? el("ul", {}, notes.map(noteItem)) : null));
 }
 
 function tourCard(tour) {
   const head = el("header", { class: "tour__head" },
-    el("span", { class: "tour__no" }, String(tour.number)),
-    flightChip("Arrives", tour.flights.arrCode, tour.flights.arrTime),
-    flightChip("Departs", tour.flights.depCode, tour.flights.depTime),
+    el("h3", { class: "tour__no" }, el("small", {}, "Tour"), String(tour.number)),
+    flightItem("Arrives", tour.flights.arrCode, tour.flights.arrTime),
+    flightItem("Departs", tour.flights.depCode, tour.flights.depTime),
     el("span", { class: "tour__meta" },
       `${tour.reference}${tour.package ? `, ${tour.package}` : ""}, ${plural(tour.people.length, "adult")}`));
-  const headings = ["ITS", "Name", "Visits", "Most recent trip", "Earlier trips", "Notes"].map((h) => el("th", {}, h));
+  const headings = [["ITS"], ["Name"], ["Visits", "n"], ["Most recent trip"], ["Earlier trips"], ["Notes"]]
+    .map(([h, cls]) => el("th", { class: cls, scope: "col" }, h));
   const table = el("table", {}, el("thead", {}, el("tr", {}, headings)), el("tbody", {}, tour.people.map(personRow)));
-  return el("article", { class: "tour" }, head, el("div", { class: "wide" }, table));
+  return el("article", { class: "sheet tour" }, head, el("div", { class: "wide" }, table));
 }
 
 function earlierText(list) {
