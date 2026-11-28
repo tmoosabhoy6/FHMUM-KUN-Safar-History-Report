@@ -64,7 +64,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 32px; }
 .btn {
   appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px;
   border-radius: 8px; border: 1px solid var(--edge); background: var(--white); color: var(--ink); font-weight: 600; font-size: 14.5px;
-  white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, transform .1s, opacity .15s;
+  white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .1s, opacity .15s;
 }
 .btn svg { width: 16px; height: 16px; flex: none; }
 .btn:hover:not(:disabled) { background: var(--wash); border-color: var(--ink2); }
