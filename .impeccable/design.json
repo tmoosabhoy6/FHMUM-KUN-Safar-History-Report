@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T00:00:00+00:00",
+  "title": "Design System: Kun Safar History",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#221C26"
+      },
+      "gold-thread": {
+        "role": "primary",
+        "displayName": "Gold thread",
+        "canonical": "#B98A2C"
+      },
+      "gold-tint": {
+        "role": "primary",
+        "displayName": "Gold tint (grand total only)",
+        "canonical": "#FBF3DC"
+      },
+      "rose": {
+        "role": "secondary",
+        "displayName": "Rose",
+        "canonical": "#BE2459"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#FFFFFF"
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Wash",
+        "canonical": "#F6F4F8"
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#8F889A"
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "The quote name or app name."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Result and dialog titles."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Headings inside a sheet."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Field values and running text."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Helper lines and table cells."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels and column headings, sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 1px 2px rgba(34,28,38,.05), 0 12px 28px -16px rgba(34,28,38,.18)",
+        "purpose": "White sheets over the wash."
+      },
+      {
+        "name": "dialog",
+        "value": "0 2px 6px rgba(34,28,38,.08), 0 28px 70px -20px rgba(34,28,38,.38)",
+        "purpose": "Dialogs and the toast."
+      },
+      {
+        "name": "hem",
+        "value": "0 6px 14px -10px rgba(34,28,38,.3)",
+        "purpose": "Under the gold band, so the sticky bar sits above the page."
+      },
+      {
+        "name": "focus-glow",
+        "value": "0 0 0 3px rgba(185,138,44,.32)",
+        "purpose": "Focused inputs, with an ink border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Tiles stitching in, dialogs opening, the toast."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Hover, focus and selection changes."
+      },
+      {
+        "name": "tile-in",
+        "value": "320ms, 16ms stagger",
+        "purpose": "The band of tiles, once when it first appears or changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "700px"
+      },
+      {
+        "name": "form-two-up",
+        "value": "980px"
+      },
+      {
+        "name": "ledger-labels",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Hem band",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "The one ornament: a gold chain of linked loops, with a picot between each, under the top bar, once per screen.",
+      "html": "<div class=\"ds-hem\"></div>",
+      "css": ".ds-hem{height:12px;border-top:1px solid #B98A2C;border-bottom:1px solid #B98A2C;background:#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cg fill='none' stroke='%23B98A2C'%3E%3Cellipse cx='6' cy='5' rx='4.7' ry='2.7'/%3E%3Cpath d='M12 2.6a1.1 1.1 0 0 1 0-1.6M0 2.6a1.1 1.1 0 0 0 0-1.6M12 7.4a1.1 1.1 0 0 0 0 1.6M0 7.4a1.1 1.1 0 0 1 0 1.6'/%3E%3C/g%3E%3Ccircle cx='6' cy='5' r='.8' fill='%23B98A2C'/%3E%3C/svg%3E\") 0 0/12px 10px repeat-x}"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action of a region: Download Excel, Search, New quote.",
+      "html": "<button class=\"ds-btn-p\">Download Excel</button>",
+      "css": ".ds-btn-p{font-family:Figtree,system-ui,sans-serif;height:38px;padding:0 16px;border-radius:8px;border:1px solid #221C26;background:#221C26;color:#fff;font-weight:600;font-size:14.5px;cursor:pointer;transition:background .15s,transform .1s}.ds-btn-p:hover{background:#3A3041}.ds-btn-p:active{transform:translateY(1px)}.ds-btn-p:focus-visible{outline:2px solid #84600F;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Everything that is not the main action.",
+      "html": "<button class=\"ds-btn\">See the full breakdown</button>",
+      "css": ".ds-btn{font-family:Figtree,system-ui,sans-serif;height:38px;padding:0 16px;border-radius:8px;border:1px solid #8F889A;background:#fff;color:#221C26;font-weight:600;font-size:14.5px;cursor:pointer;transition:background .15s,border-color .15s}.ds-btn:hover{background:#F6F4F8;border-color:#5A5362}.ds-btn:focus-visible{outline:2px solid #84600F;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above a boxed input; focus is an ink border with a gold glow.",
+      "html": "<label class=\"ds-f\">Adults<input class=\"ds-u\" value=\"32\"></label>",
+      "css": ".ds-f{font-family:Figtree,system-ui,sans-serif;display:flex;flex-direction:column;gap:5px;width:96px;font-size:12.5px;font-weight:500;color:#5A5362}.ds-u{font:400 15px Figtree,system-ui,sans-serif;height:38px;padding:0 10px;border:1px solid #8F889A;border-radius:8px;background:#fff;color:#221C26;font-variant-numeric:tabular-nums}.ds-u:hover{border-color:#5A5362}.ds-u:focus{outline:none;border-color:#221C26;box-shadow:0 0 0 3px rgba(185,138,44,.32)}"
+    },
+    {
+      "name": "Year band",
+      "kind": "custom",
+      "refersTo": "year-tile-visited",
+      "description": "One tile a year: filled rose for a year they went, outlined rose for a trip booked ahead.",
+      "html": "<div class=\"ds-years\"><b></b><b class=\"ds-went\"></b><b></b><b class=\"ds-went\">2</b><b></b><b class=\"ds-ahead\"></b></div>",
+      "css": ".ds-years{font-family:Figtree,system-ui,sans-serif;display:grid;grid-template-columns:repeat(6,22px);gap:3px}.ds-years b{display:grid;place-items:center;height:22px;border-radius:5px;background:#ECE9F0;font-size:11.5px;font-weight:700;color:#fff}.ds-years .ds-went{background:#BE2459}.ds-years .ds-ahead{background:#fff;box-shadow:inset 0 0 0 1.5px #BE2459}"
+    },
+    {
+      "name": "ITS chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "An ITS number in the search field; an ink border once found, red tint when NKERP does not have it.",
+      "html": "<span class=\"ds-chip\">20301003</span> <span class=\"ds-chip ds-found\">20301010</span> <span class=\"ds-chip ds-miss\">20301061</span>",
+      "css": ".ds-chip{font-family:Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;height:34px;padding:0 11px;border-radius:8px;background:#ECE9F0;color:#221C26;font-weight:600;font-size:14.5px;font-variant-numeric:tabular-nums}.ds-found{background:#fff;box-shadow:inset 0 0 0 1.5px #221C26}.ds-miss{background:#FCEBEA;color:#B3261E}"
+    }
+  ],
+  "narrative": {
+    "northStar": "White and gold thread",
+    "overview": "White libas and the gold-thread topi: a bright white working surface, plum-black ink, one fine gold crochet band as the only ornament, and rida colours that each carry one meaning. A working tool for office staff at a desk, shared across the FHMUM apps.",
+    "keyCharacteristics": [
+      "White sheets on a faint violet-grey wash; never cream",
+      "One gold band, once per screen",
+      "Colour means something every time it appears",
+      "One typeface, Figtree, with tabular figures",
+      "Ink-filled primary buttons; selection drawn in ink, never in a colour"
+    ],
+    "rules": [
+      {
+        "name": "The Meaning Rule",
+        "body": "Filled rose is a completed visit, outlined rose is booked ahead, gold tint is found or first visit, red is not found.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Band Rule",
+        "body": "The gold crochet band is drawn once per screen, under the top bar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Any column of dates or counts uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ink Selection Rule",
+        "body": "What is ticked, current or found gets an ink border on white, never a colour fill; cream reads as Cairo.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the price or the count readable at a glance",
+      "Do reuse the tile band for any run of days or years",
+      "Do keep controls at 38px (44px on phones) with a visible label"
+    ],
+    "donts": [
+      "Don't add a second ornament, typeface or a gradient",
+      "Don't use a rida colour as decoration or for a primary button",
+      "Don't use cream, teal or the eight-point star",
+      "Don't put grey text on a tinted field"
+    ]
+  }
+}
