@@ -265,6 +265,7 @@ pasteText.addEventListener("input", () => {
     ? `Found ${plural(its.length, "ITS number")}${fresh < its.length ? `, ${fresh} new` : ""}.`
     : "No ITS numbers found yet.";
   $("#paste-add").disabled = !fresh;
+  $("#paste-add").classList.toggle("btn--p", fresh > 0);
   $("#paste-add").textContent = fresh ? `Add ${fresh} to the list` : "Add to list";
 });
 $("#paste-add").addEventListener("click", () => {
@@ -390,10 +391,10 @@ function tripsTable(p) {
   const rows = p.all.map((t) => {
     const ahead = t.counted && t.arrival.toISOString().slice(0, 10) > today;
     return el("tr", { class: !t.counted ? "is-void" : ahead ? "is-ahead" : "" },
-      el("td", {}, fmtDay(t.arrival)), el("td", {}, t.reference), el("td", {}, t.office),
-      el("td", {}, t.package || ""),
-      el("td", {}, [t.flights.arrCode, t.flights.depCode].filter(Boolean).join(" / ")),
-      el("td", {}, !t.counted ? el("span", { class: "tag" }, `Not counted: ${t.reason}`) : ahead ? el("span", { class: "tag tag--ahead" }, "Booked") : t.status));
+      el("td", { class: "t-date" }, fmtDay(t.arrival)), el("td", { class: "t-ref" }, t.reference), el("td", { class: "t-office" }, t.office),
+      el("td", { class: "t-pkg", "data-l": "Package" }, t.package || ""),
+      el("td", { class: "t-fl", "data-l": "Flights" }, [t.flights.arrCode, t.flights.depCode].filter(Boolean).join(" / ")),
+      el("td", { class: "t-st" }, !t.counted ? el("span", { class: "tag" }, `Not counted: ${t.reason}`) : ahead ? el("span", { class: "tag tag--ahead" }, "Booked") : t.status));
   });
   return el("div", { class: "wide" }, el("table", { class: "trips" },
     el("thead", {}, el("tr", {}, ["Arrival", "Tour", "Office", "Package", "Flights", "Status"].map((h) => el("th", {}, h)))),
@@ -481,7 +482,7 @@ function personRow(p) {
   return el("tr", {},
     el("td", { class: "its" }, p.its),
     el("td", { class: "name" }, p.name),
-    el("td", { class: "n", "data-u": p.total === 1 ? "visit" : "visits" }, String(p.total)),
+    el("td", { class: "n", "data-u": p.total === 1 ? "visit" : "visits" }, el("b", {}, String(p.total))),
     el("td", { class: "recent", "data-l": p.mostRecent ? "Most recent" : null },
       p.mostRecent ? fmtDay(p.mostRecent.arrival) : el("span", { class: "tag tag--first" }, "First visit")),
     el("td", { class: "earlier", "data-l": "Earlier" }, earlierText(p.earlier)),

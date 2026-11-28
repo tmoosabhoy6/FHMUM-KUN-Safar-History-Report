@@ -23,7 +23,7 @@
       <button role="tab" id="tab-its" aria-controls="panel-its" aria-selected="true">Look up ITS</button>
       <button role="tab" id="tab-arrivals" aria-controls="panel-arrivals" aria-selected="false" tabindex="-1">Arrivals report</button>
     </nav>
-    <p class="ro" title="Nothing in NKERP is changed by this app."><i aria-hidden="true"></i><span>Read-only from NKERP</span></p>
+    <p class="ro" title="Nothing in NKERP is changed by this app."><i aria-hidden="true"></i><span>Read-only<span class="ro__long"> from NKERP</span></span></p>
   </div>
   <div class="hem" aria-hidden="true"></div>
 </header>
@@ -68,6 +68,7 @@
     <div id="its-results" class="results" hidden>
       <div class="results__bar">
         <p id="its-summary" class="results__summary"></p>
+        <p class="key"><i class="key__went" aria-hidden="true"></i>Visited that year <i class="key__ahead" aria-hidden="true"></i>Booked ahead</p>
         <button class="btn btn--p" id="its-download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download Excel</button>
       </div>
       <div class="sheet ledger">

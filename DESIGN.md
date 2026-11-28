@@ -128,7 +128,7 @@ This is a working tool for office staff at a desk. Controls are the standard one
 - One gold band, once per screen, as the hem of the top bar.
 - Colour means something every time it appears.
 - One typeface, Figtree, with tabular figures wherever numbers line up.
-- Ink-filled primary buttons; gold tint marks what is selected.
+- Ink-filled primary buttons; selection is drawn in ink, never in a colour.
 
 ## Colors
 
@@ -138,7 +138,7 @@ A white ground, a plum-black ink, a gold thread, and rida colours that each carr
 - **Ink** (#221C26): text, primary buttons, checked tick boxes, focused input borders.
 - **Gold thread** (#B98A2C): the hem band, the mark, progress and saving indicators. Never used for text.
 - **Gold deep** (#84600F): focus rings, the caret, gold text on white or gold tint.
-- **Gold tint** (#FBF3DC) with **gold line** (#E4CD95): the selected state (ticked chips, the open quote, a found ITS, a changed flight) and the grand-total row.
+- **Gold tint** (#FBF3DC) with **gold line** (#E4CD95): the grand-total row only. Selection is never gold: ticked, current and found states use an ink border on white, because a cream fill reads as Cairo's saffron.
 
 ### Secondary
 - **Rose** (#BE2459, deep #8C1440, tint #FCE5ED): a visit to Iraq. Filled year tiles, the count tile, and, as a 1.5px outline, anything booked ahead.
@@ -154,7 +154,8 @@ A white ground, a plum-black ink, a gold thread, and rida colours that each carr
 
 ### Named Rules
 **The Meaning Rule.** A rida colour appears only where its meaning is true. Filled rose is a completed visit, outlined rose is booked ahead, gold tint is found or first visit, red is not found.
-**The One Band Rule.** The gold crochet band is drawn once per screen, under the top bar. Elsewhere gold is a 1px line or a tint.
+**The One Band Rule.** The gold crochet band (a chain of linked loops with a picot between each) is drawn once per screen, under the top bar. Elsewhere gold is a 1px line, a hairline between price groups, or the grand-total tint.
+**The Ink Selection Rule.** What is ticked, current or found gets an ink border on white (2px effective), never a colour fill.
 **The No Grey-on-Colour Rule.** Text on a tinted field uses that hue's deep shade, not grey.
 
 ## Typography
@@ -181,7 +182,7 @@ A white ground, a plum-black ink, a gold thread, and rida colours that each carr
 
 One column, capped at 1200px: a composer sheet, then results. The ITS results are a ledger with a header row and fixed columns (count, name, most recent trip, booked next, year band, trips button) so the bands line up down the page. Below 1100px the header row goes and each cell carries its own label; below 700px the tabs move under the app name and controls grow to 44px.
 
-The arrivals report groups tours under a day heading; each tour is a sheet with a wash header (tour number, flights, reference) and a table. Below 700px each person becomes a small block instead of a table row.
+The arrivals report groups tours under a day heading; each tour is a sheet with a wash header (tour number, flights, reference) and a fixed-layout table whose column widths are the same in every tour, so names and counts line up down the page. Below 700px each person becomes a small block instead of a table row.
 
 Spacing steps are 4, 8, 12, 20 and 28px. Sections inside a sheet are separated by a hairline and 26 to 28px of padding; a heading sits closer to its own content (16px) than to the section above.
 
@@ -191,18 +192,20 @@ Flat, with one soft lift. Sheets carry `0 1px 2px rgba(34,28,38,.05), 0 12px 28p
 
 ## Shapes
 
-Tiles 5 to 6px, controls 8px, inset blocks 10px, bordered groups 12px, sheets 14px, dialogs 16px. Borders are 1px. Icons are authored SVG at one stroke weight (1.9 on a 24 grid) with round caps; no glyphs stand in for icons. The mark is four interlocking loops in gold thread, the repeat of a crochet rosette.
+Tiles 5 to 6px, controls 8px, inset blocks 10px, bordered groups 12px, sheets 14px, dialogs 16px. Borders are 1px. Icons are authored SVG at one stroke weight (1.9 on a 24 grid) with round caps; no glyphs stand in for icons. The mark is four interlocking loops in gold thread, the repeat of a crochet rosette; the hem repeats the same loop as a chain.
 
 ## Components
 
-- **Top bar:** white, 56px, sticky, hemmed by the gold band. Left: the mark and the app name, then the two tabs as a segmented control. Right: a green dot and "Read-only from NKERP".
+- **Top bar:** white, 56px, sticky, hemmed by the gold band. Left: the mark and the app name, then the two tabs as a segmented control. Right: a green dot and "Read-only from NKERP" ("Read-only" on phones).
 - **Buttons:** primary is ink with white text; secondary is white with an edge border; both 38px tall, 8px radius, 600 weight. Hover darkens or washes; active nudges 1px; disabled is 50 to 55% opacity. Dashed-border buttons add something (a flight, a family, a line item).
 - **Inputs:** white, 1px edge border, 38px tall (44px on phones, 16px text). Hover darkens the border; focus is an ink border with a 3px gold glow; an invalid value turns red on red tint.
 - **Focus:** a 2px gold-deep outline, 2px off the control.
-- **ITS field:** a bordered field that holds chips and a text input. Chips are wash; after a search a found ITS turns gold tint and a missing one red tint. Each chip has a 26px remove button (32px on phones).
-- **Year band:** one 22px tile per year across the whole result set, so every row shares the same years. Filled rose is a year they went (with the number of trips when more than one), outlined rose is booked ahead, wash is nothing. Two-digit years sit under the tiles.
+- **ITS field:** a bordered field that holds chips and a text input. Chips are wash; after a search a found ITS gets an ink border on white and a missing one turns red tint. Each chip has a 26px remove button (36px on phones).
+- **Year band:** one 22px tile per year across the whole result set, so every row shares the same years. Filled rose is a year they went (with the number of trips when more than one), outlined rose is booked ahead, wash is nothing. Two-digit years (12px) sit under the tiles, and a key above the results says filled is visited, outlined is booked ahead.
 - **Count tile:** the number of visits at 22px bold on rose tint, with "visits" under it.
-- **Tags:** small rounded labels: outlined rose for Booked, gold tint for First visit, wash for Not counted.
+- **Tags:** small rounded labels: outlined rose for Booked, white with an edge border for First visit, wash for Not counted.
+- **Visits in the arrivals report:** the count sits in a small rose-tint pill, the same mark as the ledger's count tile.
+- **Opened trips:** a table on desktop; under 700px each trip is a block (date and status, then tour, office, package and flights).
 - **Status:** a 6px gold progress bar while NKERP is read; errors are a red-tint box with a triangle icon.
 - **Busy button:** the label gives way to a small ring spinner in the button's own colour.
 - **Dialogs:** native `<dialog>`, white, 16px radius, sticky header with the title and one closing button.
